@@ -213,7 +213,7 @@ pub(crate) mod tests {
         instructions: Vec<CompiledInstruction>,
     ) -> VersionedTransaction {
         VersionedTransaction {
-            signatures: vec![Signature::default(); num_signatures as usize],
+            signatures: vec![Signature::default(); num_signatures as usize].into(),
             message: VersionedMessage::Legacy(Message {
                 header,
                 account_keys,
@@ -231,7 +231,7 @@ pub(crate) mod tests {
         address_table_lookups: Vec<MessageAddressTableLookup>,
     ) -> VersionedTransaction {
         VersionedTransaction {
-            signatures: vec![Signature::default(); num_signatures as usize],
+            signatures: vec![Signature::default(); num_signatures as usize].into(),
             message: VersionedMessage::V0(v0::Message {
                 header,
                 account_keys,
@@ -250,7 +250,7 @@ pub(crate) mod tests {
         config: TransactionConfig,
     ) -> VersionedTransaction {
         VersionedTransaction {
-            signatures: vec![Signature::default(); num_signatures as usize],
+            signatures: vec![Signature::default(); num_signatures as usize].into(),
             message: VersionedMessage::V1(v1::Message {
                 header,
                 account_keys,
@@ -264,7 +264,7 @@ pub(crate) mod tests {
     pub(crate) fn multiple_transfers() -> VersionedTransaction {
         let payer = Pubkey::new_unique();
         VersionedTransaction {
-            signatures: vec![Signature::default()], // 1 signature to be valid.
+            signatures: vec![Signature::default()].into(), // 1 signature to be valid.
             message: VersionedMessage::Legacy(Message::new(
                 &[
                     system_instruction::transfer(&payer, &Pubkey::new_unique(), 1),
@@ -871,7 +871,9 @@ pub(crate) mod tests {
             TransactionConfig::empty().with_heap_size(1025),
         );
         let data = wincode::serialize(&transaction).unwrap();
-        assert!(data.len() > v1::MAX_TRANSACTION_SIZE);
+        #[allow(deprecated)]
+        let max_transaction_size = v1::MAX_TRANSACTION_SIZE;
+        assert!(data.len() > max_transaction_size);
         assert!(TransactionView::try_new_sanitized(data.as_slice()).is_ok());
         let message_data = wincode::serialize(&transaction.message).unwrap();
         assert!(MessageView::try_new_sanitized(message_data.as_slice()).is_ok());

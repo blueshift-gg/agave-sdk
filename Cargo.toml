@@ -53,6 +53,7 @@ solana-hash = "4.7.0"
 solana-instruction = "4.0.0"
 solana-keypair = "4.0.0"
 solana-message = "6.0.0"
+solana-ml-dsa-keypair = "0.1.0"
 solana-packet = "4.3.0"
 solana-pubkey = { version = "4.4.0", default-features = false }
 solana-reward-info = "9.0.0"
@@ -64,6 +65,7 @@ solana-svm-transaction = "8.0.0"
 solana-system-interface = { version = "3.3", features = ["alloc", "wincode"] }
 solana-transaction = "6.0.0"
 solana-transaction-error = "4.1.0"
+solana-typed-signature = "0.1.0"
 syn = "3.0.4"
 tempfile = "3.27.0"
 thiserror = "2.0.20"
@@ -81,3 +83,35 @@ opt-level = 1
 # Enable optimizations for procmacros for faster recompile
 [profile.dev.build-override]
 opt-level = 1
+
+# Development only: build against the SIMD-0759 SDK branch until it is
+# released.
+[patch.crates-io]
+solana-address = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-atomic-u64 = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-bls-signatures = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-clock = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-define-syscall = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-hash = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-instruction = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-instruction-error = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-keypair = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-message = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-ml-dsa-keypair = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-msg = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-packet = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-program-error = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-pubkey = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-reward-info = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-sanitize = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-sdk-ids = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-sdk-macro = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-seed-phrase = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-short-vec = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-signature = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-signer = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-svm-transaction = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-system-interface = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-transaction = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-transaction-error = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
+solana-typed-signature = { git = "https://github.com/blueshift-gg/solana-sdk", branch = "transaction-v2" }
