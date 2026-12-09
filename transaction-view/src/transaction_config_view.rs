@@ -36,6 +36,11 @@ pub(crate) struct TransactionConfigFrame {
 #[allow(dead_code)]
 impl TransactionConfigFrame {
     pub(crate) const MASK_SIZE: usize = core::mem::size_of::<u32>();
+    /// Bit enabling typed signatures ([SIMD-0759]). Its config value is
+    /// reserved and must be zero.
+    ///
+    /// [SIMD-0759]: https://github.com/solana-foundation/solana-improvement-documents/pull/759
+    pub(crate) const TYPED_SIGNATURES_BIT: u8 = 5;
     pub(crate) const CONFIG_VALUE_SIZE: usize = core::mem::size_of::<u32>();
 
     /// Sentinel for legacy / v0 transactions.
@@ -75,11 +80,27 @@ impl TransactionConfigFrame {
         // advance offset
         advance_offset_for_array::<u32>(bytes, offset, num_values as u16)?;
 
-        Ok(Self {
+        let frame = Self {
             mask_offset,
             mask,
             values_offset,
-        })
+        };
+        // The typed signatures config value is reserved and must be zero.
+        if let Some(value_offset) = frame.word_offset(Self::TYPED_SIGNATURES_BIT) {
+            let value = bytes
+                .get(value_offset..value_offset.wrapping_add(Self::CONFIG_VALUE_SIZE))
+                .ok_or(TransactionViewError::ParseError)?;
+            if value.iter().any(|&byte| byte != 0) {
+                return Err(TransactionViewError::SanitizeError);
+            }
+        }
+        Ok(frame)
+    }
+
+    /// Returns true if typed signatures are enabled.
+    #[inline(always)]
+    pub(crate) fn has_typed_signatures(&self) -> bool {
+        self.is_present() && Self::has_bit(self.mask, Self::TYPED_SIGNATURES_BIT)
     }
 
     /// Validate mask semantics.
@@ -89,7 +110,7 @@ impl TransactionConfigFrame {
     /// so they must either both be set or both be clear.
     #[inline(always)]
     fn sanitize_mask(mask: u32) -> Result<()> {
-        const ALLOWED_TRANSACTION_CONFIG_MASK: u32 = 0b1_1111;
+        const ALLOWED_TRANSACTION_CONFIG_MASK: u32 = 0b11_1111;
 
         // Reject unknown / reserved bits
         if mask & !ALLOWED_TRANSACTION_CONFIG_MASK != 0 {
@@ -185,6 +206,14 @@ impl<'a> TransactionConfigView<'a> {
             // - u32 is valid for any bytes
             u32::from_le(unsafe { unchecked_copy_value(self.bytes, offset) })
         })
+    }
+
+    /// Returns true if typed signatures are enabled ([SIMD-0759]).
+    ///
+    /// [SIMD-0759]: https://github.com/solana-foundation/solana-improvement-documents/pull/759
+    #[inline(always)]
+    pub fn typed_signatures(&self) -> bool {
+        self.transaction_config_frame.has_typed_signatures()
     }
 
     #[inline(always)]
@@ -305,9 +334,9 @@ mod tests {
 
     #[test]
     fn test_unknown_bits_rejected() {
-        // Single unknown bit (bit 5)
+        // Single unknown bit (bit 6)
         assert_eq!(
-            TransactionConfigFrame::sanitize_mask(0b10_0000),
+            TransactionConfigFrame::sanitize_mask(0b100_0000),
             Err(TransactionViewError::SanitizeError)
         );
         // Multiple unknown bits

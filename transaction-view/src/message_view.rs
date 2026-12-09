@@ -486,7 +486,8 @@ mod tests {
             signatures: vec![
                 Signature::default();
                 usize::from(message.header().num_required_signatures)
-            ],
+            ]
+            .into(),
             message,
         }
     }
@@ -574,6 +575,7 @@ mod tests {
                 num_readonly_unsigned_accounts: 1,
             },
             config: v1::TransactionConfig {
+                typed_signatures: false,
                 priority_fee: Some(111),
                 compute_unit_limit: Some(222),
                 loaded_accounts_data_size_limit: Some(333),
@@ -663,6 +665,7 @@ mod tests {
         for (version, max_transaction_size) in [
             (TransactionVersion::Legacy, solana_packet::PACKET_DATA_SIZE),
             (TransactionVersion::V0, solana_packet::PACKET_DATA_SIZE),
+            #[allow(deprecated)]
             (TransactionVersion::V1, v1::MAX_TRANSACTION_SIZE),
         ] {
             // The length of the instruction data prefix is the same for all
