@@ -140,12 +140,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "arrayvec"
-version = "0.7.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
-
-[[package]]
 name = "autocfg"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -173,20 +167,6 @@ dependencies = [
  "radium",
  "tap",
  "wyz",
-]
-
-[[package]]
-name = "blake3"
-version = "1.8.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "68fe79e887dd9b3d00ffb29973ff39df3d99b81e6fefbde49636989bd56264d6"
-dependencies = [
- "arrayvec",
- "cc",
- "cfg-if",
- "constant_time_eq",
- "cpufeatures 0.3.0",
- "digest 0.11.3",
 ]
 
 [[package]]
@@ -379,21 +359,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c8d4a3bb8b1e0c1050499d1815f5ab16d04f0959b233085fb31653fbfc9d98f9"
 
 [[package]]
-name = "cmov"
-version = "0.5.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a"
-
-[[package]]
-name = "constant_time_eq"
-version = "0.6.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "144e7f1de087984240b7816d47f698b414979faa6f40839c5b86d6bd47db57b7"
-dependencies = [
- "rustversion",
-]
-
-[[package]]
 name = "cpufeatures"
 version = "0.2.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -497,15 +462,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ctutils"
-version = "0.4.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "46e5308b8efe0682b61acf9a49226e64aadfad52dfe9d6e21566550b0bc3ae13"
-dependencies = [
- "cmov",
-]
-
-[[package]]
 name = "curve25519-dalek-derive"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -603,7 +559,6 @@ checksum = "f1dd6dbb5841937940781866fa1281a1ff7bd3bf827091440879f9994983d5c2"
 dependencies = [
  "block-buffer 0.12.1",
  "crypto-common 0.2.2",
- "ctutils",
 ]
 
 [[package]]
@@ -1563,7 +1518,7 @@ checksum = "8ed6a63f02c8539c91a8685a86f4099661ba3da017932f6ebbea6de3f0fa7c90"
 [[package]]
 name = "solana-address"
 version = "2.9.1"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "borsh",
  "five8",
@@ -1583,7 +1538,7 @@ dependencies = [
 [[package]]
 name = "solana-atomic-u64"
 version = "3.0.1"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "parking_lot",
 ]
@@ -1591,7 +1546,7 @@ dependencies = [
 [[package]]
 name = "solana-bls-signatures"
 version = "4.1.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "anza-blstrs",
  "base64",
@@ -1612,7 +1567,7 @@ dependencies = [
 [[package]]
 name = "solana-clock"
 version = "4.0.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "solana-sdk-macro",
 ]
@@ -1620,7 +1575,7 @@ dependencies = [
 [[package]]
 name = "solana-define-syscall"
 version = "5.4.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 
 [[package]]
 name = "solana-ed25519"
@@ -1643,7 +1598,7 @@ dependencies = [
 [[package]]
 name = "solana-hash"
 version = "4.7.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "five8",
  "solana-sanitize",
@@ -1653,7 +1608,7 @@ dependencies = [
 [[package]]
 name = "solana-instruction"
 version = "4.0.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "solana-define-syscall",
  "solana-pubkey",
@@ -1663,7 +1618,7 @@ dependencies = [
 [[package]]
 name = "solana-instruction-error"
 version = "3.1.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "solana-program-error",
 ]
@@ -1671,7 +1626,7 @@ dependencies = [
 [[package]]
 name = "solana-keypair"
 version = "4.0.1"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "five8",
  "five8_core",
@@ -1687,9 +1642,8 @@ dependencies = [
 [[package]]
 name = "solana-message"
 version = "6.0.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
- "blake3",
  "solana-address",
  "solana-hash",
  "solana-instruction",
@@ -1703,7 +1657,7 @@ dependencies = [
 [[package]]
 name = "solana-ml-dsa-keypair"
 version = "0.1.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "fips204",
  "getrandom 0.3.4",
@@ -1717,7 +1671,7 @@ dependencies = [
 [[package]]
 name = "solana-msg"
 version = "3.1.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "solana-define-syscall",
 ]
@@ -1725,7 +1679,7 @@ dependencies = [
 [[package]]
 name = "solana-packet"
 version = "4.5.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "bitflags",
  "solana-pubkey",
@@ -1734,12 +1688,12 @@ dependencies = [
 [[package]]
 name = "solana-program-error"
 version = "3.0.1"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 
 [[package]]
 name = "solana-pubkey"
 version = "4.4.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "rand 0.9.4",
  "solana-address",
@@ -1749,17 +1703,17 @@ dependencies = [
 [[package]]
 name = "solana-reward-info"
 version = "9.0.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 
 [[package]]
 name = "solana-sanitize"
 version = "3.0.1"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 
 [[package]]
 name = "solana-sdk-ids"
 version = "3.1.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "solana-address",
 ]
@@ -1767,7 +1721,7 @@ dependencies = [
 [[package]]
 name = "solana-sdk-macro"
 version = "3.0.1"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "bs58",
  "proc-macro2",
@@ -1778,7 +1732,7 @@ dependencies = [
 [[package]]
 name = "solana-seed-phrase"
 version = "3.0.1"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "hmac",
  "pbkdf2",
@@ -1789,7 +1743,7 @@ dependencies = [
 [[package]]
 name = "solana-sha256-hasher"
 version = "3.1.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "sha2 0.10.9",
  "solana-define-syscall",
@@ -1799,7 +1753,7 @@ dependencies = [
 [[package]]
 name = "solana-short-vec"
 version = "3.3.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "serde_core",
  "wincode",
@@ -1808,7 +1762,7 @@ dependencies = [
 [[package]]
 name = "solana-signature"
 version = "3.6.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "bytemuck",
  "bytemuck_derive",
@@ -1822,7 +1776,7 @@ dependencies = [
 [[package]]
 name = "solana-signer"
 version = "4.0.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "solana-pubkey",
  "solana-signature",
@@ -1832,7 +1786,7 @@ dependencies = [
 [[package]]
 name = "solana-svm-transaction"
 version = "8.0.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "solana-hash",
  "solana-message",
@@ -1845,7 +1799,7 @@ dependencies = [
 [[package]]
 name = "solana-system-interface"
 version = "3.3.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "num-traits",
  "solana-address",
@@ -1858,7 +1812,7 @@ dependencies = [
 [[package]]
 name = "solana-transaction"
 version = "6.0.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "solana-address",
  "solana-hash",
@@ -1878,7 +1832,7 @@ dependencies = [
 [[package]]
 name = "solana-transaction-error"
 version = "4.1.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "solana-instruction-error",
  "solana-sanitize",
@@ -1887,13 +1841,12 @@ dependencies = [
 [[package]]
 name = "solana-typed-signature"
 version = "0.1.0"
-source = "git+https://github.com/blueshift-gg/solana-sdk?branch=typed-signers#ad54cd4c9c215ae53762bec955ad8fee0c69ed17"
+source = "git+https://github.com/blueshift-gg/solana-sdk?branch=transaction-v2#ec223af47c0a06d7b77c5570bbdf5a9e1da47571"
 dependencies = [
  "bs58",
  "bytemuck",
  "fips204",
  "solana-address",
- "solana-hash",
  "solana-sdk-ids",
  "solana-sha256-hasher",
  "solana-signature",
