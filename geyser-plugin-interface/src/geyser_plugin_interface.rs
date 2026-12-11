@@ -222,10 +222,20 @@ pub struct ReplicaTransactionInfoV4<'a> {
 #[derive(Clone, Debug)]
 #[repr(C)]
 pub struct ReplicaTransactionInfoV5<'a> {
-    /// The transaction signature, used for identifying the transaction.
+    /// The transaction's first signature, or for a v2 transaction the index
+    /// key of its transaction ID: the ID followed by 32 `0xff` bytes, which is
+    /// never a valid Ed25519 signature.
+    ///
+    /// Soft-deprecated as the transaction's identifier: key by
+    /// [`message_hash`](Self::message_hash) instead, which is unique for every
+    /// transaction version.
     pub signature: &'a Signature,
 
-    /// The transaction message hash, used for identifying the transaction.
+    /// The transaction ID, used for identifying the transaction: the BLAKE3
+    /// hash of `solana-tx-message-v1` followed by the serialized message. It
+    /// is unique for every transaction that has landed, because validators
+    /// reject duplicates by it, and RPC displays it as 64 lowercase hex
+    /// characters.
     pub message_hash: &'a Hash,
 
     /// The versioned transaction.
@@ -318,7 +328,9 @@ pub struct ReplicaDeshredTransactionInfoV2<'a> {
 #[derive(Clone, Debug)]
 #[repr(C)]
 pub struct ReplicaDeshredTransactionInfoV3<'a> {
-    /// The transaction signature, used for identifying the transaction.
+    /// The transaction signature, used for identifying the transaction. For a
+    /// v2 transaction, this is the index key of its transaction ID: the ID
+    /// followed by 32 `0xff` bytes.
     pub signature: &'a Signature,
 
     /// The versioned transaction.
