@@ -1,3 +1,4 @@
+pub use crate::signature_frame::SignatureIterator;
 use {
     crate::{
         address_table_lookup_frame::AddressTableLookupIterator,
@@ -14,6 +15,7 @@ use {
         instruction::SVMInstruction, message_address_table_lookup::SVMMessageAddressTableLookup,
         svm_message::SVMStaticMessage, svm_transaction::SVMStaticTransaction,
     },
+    solana_typed_signature::TypedSignature,
 };
 
 // alias for convenience
@@ -153,12 +155,39 @@ impl<const SANITIZED: bool, D: AsRef<[u8]>> TransactionView<SANITIZED, D> {
         self.frame.message.total_readonly_lookup_accounts()
     }
 
-    /// Return the slice of signatures in the transaction.
+    /// Return an iterator over the signatures in the transaction, of any
+    /// scheme.
     #[inline]
-    pub fn signatures(&self) -> &[Signature] {
+    pub fn signatures(&self) -> SignatureIterator<'_> {
         let data = self.data();
         // SAFETY: `frame` was created from `data`.
         unsafe { self.frame.signature.signatures(data) }
+    }
+
+    /// Return the slice of signatures in the transaction if they are all bare
+    /// Ed25519 signatures, or `None` for a v2 transaction, whose signatures are
+    /// typed.
+    #[inline]
+    pub fn ed25519_signatures(&self) -> Option<&[Signature]> {
+        let data = self.data();
+        // SAFETY: `frame` was created from `data`.
+        unsafe { self.frame.signature.ed25519_signatures(data) }
+    }
+
+    /// Return the serialized signatures, exactly as they appear in the
+    /// transaction.
+    #[inline]
+    pub fn signature_data(&self) -> &[u8] {
+        self.frame.signature.data(self.data())
+    }
+
+    /// Return true if the transaction's signatures are typed, which they are
+    /// in v2 transactions ([SIMD-0759]).
+    ///
+    /// [SIMD-0759]: https://github.com/solana-foundation/solana-improvement-documents/pull/759
+    #[inline]
+    pub fn has_typed_signatures(&self) -> bool {
+        self.frame.signature.typed
     }
 
     /// Return the slice of static account keys in the transaction.
@@ -356,11 +385,13 @@ impl<D: AsRef<[u8]>> SVMStaticMessage for TransactionView<true, D> {
 }
 
 impl<D: AsRef<[u8]>> SVMStaticTransaction for TransactionView<true, D> {
-    fn signature(&self) -> &Signature {
-        &self.signatures()[0]
+    fn signature(&self) -> TypedSignature<'_> {
+        self.signatures()
+            .next()
+            .expect("sanitized transactions have at least one signature")
     }
 
-    fn signatures(&self) -> &[Signature] {
+    fn signatures_iter(&self) -> impl Iterator<Item = TypedSignature<'_>> {
         self.signatures()
     }
 }
@@ -432,12 +463,12 @@ impl<D: AsRef<[u8]>> SVMStaticMessage for &TransactionView<true, D> {
 }
 
 impl<D: AsRef<[u8]>> SVMStaticTransaction for &TransactionView<true, D> {
-    fn signature(&self) -> &Signature {
+    fn signature(&self) -> TypedSignature<'_> {
         <TransactionView<true, D> as SVMStaticTransaction>::signature(self)
     }
 
-    fn signatures(&self) -> &[Signature] {
-        <TransactionView<true, D> as SVMStaticTransaction>::signatures(self)
+    fn signatures_iter(&self) -> impl Iterator<Item = TypedSignature<'_>> {
+        <TransactionView<true, D> as SVMStaticTransaction>::signatures_iter(self)
     }
 }
 
@@ -495,7 +526,7 @@ mod tests {
     fn multiple_transfers() -> VersionedTransaction {
         let payer = Pubkey::new_unique();
         VersionedTransaction {
-            signatures: vec![Signature::default()], // 1 signature to be valid.
+            signatures: vec![Signature::default()].into(), // 1 signature to be valid.
             message: VersionedMessage::Legacy(Message::new(
                 &[
                     system_instruction::transfer(&payer, &Pubkey::new_unique(), 1),
@@ -516,7 +547,7 @@ mod tests {
         let program = Pubkey::new_unique();
 
         VersionedTransaction {
-            signatures: vec![Signature::default()],
+            signatures: vec![Signature::default()].into(),
             message: VersionedMessage::V1(v1::Message {
                 header: MessageHeader {
                     num_required_signatures: 1,
@@ -709,5 +740,156 @@ mod tests {
         assert!(matches!(first_view.version(), TransactionVersion::Legacy));
         assert_eq!(second_view.data(), second_transaction_bytes.as_slice());
         assert!(matches!(second_view.version(), TransactionVersion::V1));
+    }
+
+    mod typed_signatures {
+        use {
+            super::*,
+            solana_hash::Hash,
+            solana_keypair::Keypair,
+            solana_message::v1::{self, TransactionConfig},
+            solana_ml_dsa_keypair::MlDsa44Keypair,
+            solana_signer::Signer,
+            solana_transaction::versioned::VersionedTransaction,
+            solana_typed_signature::{SignatureScheme, TypedSigner},
+        };
+
+        /// A v2 transfer paid for by an ML-DSA-44 signer and co-signed by an
+        /// Ed25519 signer.
+        fn typed_transaction() -> VersionedTransaction {
+            let fee_payer = MlDsa44Keypair::new();
+            let cosigner = Keypair::new();
+            let message = VersionedMessage::V2(
+                v1::Message::try_compile_with_config(
+                    &fee_payer.address(),
+                    &[solana_system_interface::instruction::transfer(
+                        &fee_payer.address(),
+                        &cosigner.pubkey(),
+                        1,
+                    )
+                    .with_signer(&cosigner.pubkey())],
+                    Hash::new_from_array([7; 32]),
+                    TransactionConfig::empty(),
+                )
+                .unwrap(),
+            );
+            let signers: [&dyn TypedSigner; 2] = [&cosigner, &fee_payer];
+            VersionedTransaction::try_new_typed(message, &signers).unwrap()
+        }
+
+        trait WithSigner {
+            fn with_signer(self, signer: &Pubkey) -> Self;
+        }
+
+        impl WithSigner for solana_instruction::Instruction {
+            fn with_signer(mut self, signer: &Pubkey) -> Self {
+                self.accounts
+                    .push(solana_instruction::AccountMeta::new_readonly(*signer, true));
+                self
+            }
+        }
+
+        #[test]
+        fn parses_typed_signatures() {
+            let tx = typed_transaction();
+            let bytes = wincode::serialize(&tx).unwrap();
+            let view = TransactionView::try_new_sanitized(bytes.as_slice()).unwrap();
+
+            assert!(view.has_typed_signatures());
+            assert!(matches!(view.version(), TransactionVersion::V2));
+            assert_eq!(view.num_signatures(), 2);
+            assert!(view.ed25519_signatures().is_none());
+            assert!(view.signatures().eq(tx.signatures.iter()));
+            assert_eq!(view.signatures().len(), 2);
+            assert_eq!(
+                view.signatures().next().unwrap().scheme(),
+                SignatureScheme::MlDsa44
+            );
+            assert_eq!(view.signature_data(), tx.signatures.as_bytes());
+            assert_eq!(view.message_data(), tx.message.serialize());
+            assert_eq!(
+                SVMStaticMessage::version(&view),
+                solana_transaction::versioned::TransactionVersion::Number(2)
+            );
+            assert_eq!(
+                SVMStaticTransaction::signature(&view),
+                tx.signatures.first().unwrap()
+            );
+
+            // Every signature verifies directly from the view.
+            for (signature, address) in view.signatures().zip(view.static_account_keys()) {
+                assert!(signature.verify(address, view.message_data()));
+            }
+        }
+
+        #[test]
+        fn v1_signatures_are_untyped() {
+            let payer = Keypair::new();
+            let message = VersionedMessage::V1(
+                v1::Message::try_compile_with_config(
+                    &payer.pubkey(),
+                    &[],
+                    Hash::new_from_array([7; 32]),
+                    TransactionConfig::empty(),
+                )
+                .unwrap(),
+            );
+            let tx = VersionedTransaction::try_new(message, &[&payer]).unwrap();
+            let bytes = wincode::serialize(&tx).unwrap();
+            let view = TransactionView::try_new_sanitized(bytes.as_slice()).unwrap();
+
+            assert!(!view.has_typed_signatures());
+            assert_eq!(
+                view.ed25519_signatures(),
+                Some(&tx.ed25519_signatures().unwrap()[..])
+            );
+            assert!(view.signatures().eq(tx.signatures.iter()));
+        }
+
+        #[test]
+        fn rejects_malformed_typed_signatures() {
+            let tx = typed_transaction();
+            let bytes = wincode::serialize(&tx).unwrap();
+            let signatures_offset = tx.message.serialize().len();
+
+            let mut unknown_scheme = bytes.clone();
+            unknown_scheme[signatures_offset] = 0x02;
+            assert!(TransactionView::try_new_unsanitized(unknown_scheme.as_slice()).is_err());
+
+            // Entries must end exactly at the end of the transaction.
+            assert!(TransactionView::try_new_unsanitized(&bytes[..bytes.len() - 1]).is_err());
+            let mut trailing = bytes.clone();
+            trailing.push(0);
+            assert!(TransactionView::try_new_unsanitized(trailing.as_slice()).is_err());
+
+            // An ML-DSA-44 entry relabelled as Ed25519 leaves the remaining
+            // bytes misaligned.
+            let mut relabelled = bytes;
+            relabelled[signatures_offset] = SignatureScheme::Ed25519 as u8;
+            assert!(TransactionView::try_new_unsanitized(relabelled.as_slice()).is_err());
+        }
+
+        #[test]
+        fn v2_with_only_ed25519_signers_is_typed() {
+            let payer = Keypair::new();
+            let message = VersionedMessage::V2(
+                v1::Message::try_compile_with_config(
+                    &payer.pubkey(),
+                    &[],
+                    Hash::new_from_array([7; 32]),
+                    TransactionConfig::empty(),
+                )
+                .unwrap(),
+            );
+            let tx = VersionedTransaction::try_new(message, &[&payer]).unwrap();
+            let bytes = wincode::serialize(&tx).unwrap();
+            let view = TransactionView::try_new_sanitized(bytes.as_slice()).unwrap();
+
+            // Every v2 signature carries its scheme, even Ed25519.
+            assert!(view.has_typed_signatures());
+            assert!(view.ed25519_signatures().is_none());
+            assert_eq!(view.signature_data()[0], SignatureScheme::Ed25519 as u8);
+            assert!(view.signatures().eq(tx.signatures.iter()));
+        }
     }
 }

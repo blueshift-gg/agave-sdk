@@ -486,7 +486,8 @@ mod tests {
             signatures: vec![
                 Signature::default();
                 usize::from(message.header().num_required_signatures)
-            ],
+            ]
+            .into(),
             message,
         }
     }
@@ -597,7 +598,7 @@ mod tests {
         )))
         .unwrap();
         trailing_bytes.push(0);
-        let unknown_version = [solana_message::MESSAGE_VERSION_PREFIX | 2, 1, 0, 0];
+        let unknown_version = [solana_message::MESSAGE_VERSION_PREFIX | 3, 1, 0, 0];
 
         for bytes in [&[][..], &unknown_version[..], &trailing_bytes[..]] {
             assert_eq!(
@@ -649,6 +650,20 @@ mod tests {
                     instructions,
                     v1::TransactionConfig::empty(),
                 ),
+                TransactionVersion::V2 => {
+                    let mut transaction = create_v1_transaction(
+                        num_required_signatures,
+                        header,
+                        account_keys,
+                        instructions,
+                        v1::TransactionConfig::empty(),
+                    );
+                    let VersionedMessage::V1(message) = transaction.message else {
+                        unreachable!()
+                    };
+                    transaction.message = VersionedMessage::V2(message);
+                    transaction
+                }
             }
         }
 
@@ -663,7 +678,12 @@ mod tests {
         for (version, max_transaction_size) in [
             (TransactionVersion::Legacy, solana_packet::PACKET_DATA_SIZE),
             (TransactionVersion::V0, solana_packet::PACKET_DATA_SIZE),
+            #[allow(deprecated)]
             (TransactionVersion::V1, v1::MAX_TRANSACTION_SIZE),
+            (
+                TransactionVersion::V2,
+                solana_message::v2::MAX_TRANSACTION_SIZE,
+            ),
         ] {
             // The length of the instruction data prefix is the same for all
             // data lengths from 128 up to the maximum transaction size.
@@ -676,7 +696,7 @@ mod tests {
             cases.push((transaction(version, 1, 2, max_data_len), true));
             cases.push((
                 transaction(version, 1, 2, max_data_len + 1),
-                matches!(version, TransactionVersion::V1),
+                matches!(version, TransactionVersion::V1 | TransactionVersion::V2),
             ));
         }
 

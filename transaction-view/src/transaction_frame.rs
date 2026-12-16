@@ -1,11 +1,9 @@
-use {
-    crate::{
-        bytes::{advance_offset_for_array, checked_offset},
-        message_frame::MessageFrame,
-        result::{Result, TransactionViewError},
-        signature_frame::SignatureFrame,
-    },
-    solana_signature::Signature,
+use crate::{
+    bytes::checked_offset,
+    message_frame::MessageFrame,
+    result::{Result, TransactionViewError},
+    signature_frame::SignatureFrame,
+    transaction_version::TransactionVersion,
 };
 
 #[derive(Debug, Clone)]
@@ -56,15 +54,17 @@ impl TransactionFrame {
 
     fn try_new_as_v1(bytes: &[u8]) -> Result<Self> {
         let message = MessageFrame::try_new_as_v1(bytes)?;
-        // signatures follow the message, one per required signature
-        let num_signatures = message.num_required_signatures();
+        // signatures follow the message, one per required signature, and are
+        // typed in v2 transactions
         let mut offset = usize::from(message.end_offset());
-        advance_offset_for_array::<Signature>(bytes, &mut offset, u16::from(num_signatures))?;
+        let signature = SignatureFrame::try_new_v1(
+            bytes,
+            &mut offset,
+            message.num_required_signatures(),
+            matches!(message.version(), TransactionVersion::V2),
+        )?;
         Ok(Self {
-            signature: SignatureFrame {
-                num_signatures,
-                offset: message.end_offset(),
-            },
+            signature,
             message,
             data_len: checked_offset(offset)?,
         })
@@ -136,7 +136,7 @@ mod tests {
 
     fn minimally_sized_transaction() -> VersionedTransaction {
         VersionedTransaction {
-            signatures: vec![Signature::default()], // 1 signature to be valid.
+            signatures: vec![Signature::default()].into(), // 1 signature to be valid.
             message: VersionedMessage::Legacy(Message {
                 header: MessageHeader {
                     num_required_signatures: 1,
@@ -153,7 +153,7 @@ mod tests {
     fn simple_transfer() -> VersionedTransaction {
         let payer = Pubkey::new_unique();
         VersionedTransaction {
-            signatures: vec![Signature::default()], // 1 signature to be valid.
+            signatures: vec![Signature::default()].into(), // 1 signature to be valid.
             message: VersionedMessage::Legacy(Message::new(
                 &[system_instruction::transfer(
                     &payer,
@@ -168,7 +168,7 @@ mod tests {
     fn simple_transfer_v0() -> VersionedTransaction {
         let payer = Pubkey::new_unique();
         VersionedTransaction {
-            signatures: vec![Signature::default()], // 1 signature to be valid.
+            signatures: vec![Signature::default()].into(), // 1 signature to be valid.
             message: VersionedMessage::V0(
                 v0::Message::try_compile(
                     &payer,
@@ -188,7 +188,7 @@ mod tests {
     fn multiple_transfers() -> VersionedTransaction {
         let payer = Pubkey::new_unique();
         VersionedTransaction {
-            signatures: vec![Signature::default()], // 1 signature to be valid.
+            signatures: vec![Signature::default()].into(), // 1 signature to be valid.
             message: VersionedMessage::Legacy(Message::new(
                 &[
                     system_instruction::transfer(&payer, &Pubkey::new_unique(), 1),
@@ -203,7 +203,7 @@ mod tests {
         let payer = Pubkey::new_unique();
         let to = Pubkey::new_unique();
         VersionedTransaction {
-            signatures: vec![Signature::default()], // 1 signature to be valid.
+            signatures: vec![Signature::default()].into(), // 1 signature to be valid.
             message: VersionedMessage::V0(
                 v0::Message::try_compile(
                     &payer,
@@ -224,7 +224,7 @@ mod tests {
         let to1 = Pubkey::new_unique();
         let to2 = Pubkey::new_unique();
         VersionedTransaction {
-            signatures: vec![Signature::default()], // 1 signature to be valid.
+            signatures: vec![Signature::default()].into(), // 1 signature to be valid.
             message: VersionedMessage::V0(
                 v0::Message::try_compile(
                     &payer,
@@ -255,7 +255,7 @@ mod tests {
         let other = Pubkey::new_unique();
 
         VersionedTransaction {
-            signatures: vec![Signature::default()],
+            signatures: vec![Signature::default()].into(),
             message: VersionedMessage::V1(v1::Message {
                 header: MessageHeader {
                     num_required_signatures: 1,
@@ -405,7 +405,7 @@ mod tests {
         // SAFETY: `bytes` is the same slice used to create `frame`.
         unsafe {
             let signatures = frame.signature.signatures(&bytes);
-            assert_eq!(signatures, &tx.signatures);
+            assert!(signatures.eq(tx.signatures.iter()));
 
             let static_account_keys = frame.message.static_account_keys(&bytes);
             assert_eq!(static_account_keys, tx.message.static_account_keys());
@@ -567,7 +567,7 @@ mod tests {
     fn test_legacy_is_legacy_or_v0() {
         let payer = Pubkey::new_unique();
         let tx = VersionedTransaction {
-            signatures: vec![Signature::default()],
+            signatures: vec![Signature::default()].into(),
             message: VersionedMessage::Legacy(solana_message::Message::new(&[], Some(&payer))),
         };
         let bytes = wincode::serialize(&tx).unwrap();
