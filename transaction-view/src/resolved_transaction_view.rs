@@ -15,13 +15,13 @@ use {
     },
     solana_pubkey::Pubkey,
     solana_sdk_ids::bpf_loader_upgradeable,
-    solana_signature::Signature,
     solana_svm_transaction::{
         instruction::SVMInstruction,
         message_address_table_lookup::SVMMessageAddressTableLookup,
         svm_message::{SVMMessage, SVMStaticMessage},
         svm_transaction::SVMStaticTransaction,
     },
+    solana_typed_signature::TypedSignature,
     std::{collections::HashSet, hash::BuildHasher},
 };
 
@@ -280,11 +280,11 @@ where
 }
 
 impl<D: AsRef<[u8]>, A> SVMStaticTransaction for ResolvedTransactionView<D, A> {
-    fn signature(&self) -> &Signature {
-        &self.view.signatures()[0]
+    fn signature(&self) -> TypedSignature<'_> {
+        SVMStaticTransaction::signature(&self.view)
     }
 
-    fn signatures(&self) -> &[Signature] {
+    fn signatures_iter(&self) -> impl Iterator<Item = TypedSignature<'_>> {
         self.view.signatures()
     }
 }
@@ -318,7 +318,7 @@ mod tests {
         // Expected addresses passed in, but `None` was passed.
         let static_keys = vec![Pubkey::new_unique(), Pubkey::new_unique()];
         let transaction = VersionedTransaction {
-            signatures: vec![Signature::default()],
+            signatures: vec![Signature::default()].into(),
             message: VersionedMessage::V0(v0::Message {
                 header: MessageHeader {
                     num_required_signatures: 1,
@@ -357,7 +357,7 @@ mod tests {
             readonly: vec![],
         };
         let transaction = VersionedTransaction {
-            signatures: vec![Signature::default()],
+            signatures: vec![Signature::default()].into(),
             message: VersionedMessage::V0(v0::Message {
                 header: MessageHeader {
                     num_required_signatures: 1,
@@ -393,7 +393,7 @@ mod tests {
             readonly: vec![],
         };
         let transaction = VersionedTransaction {
-            signatures: vec![Signature::default()],
+            signatures: vec![Signature::default()].into(),
             message: VersionedMessage::V0(v0::Message {
                 header: MessageHeader {
                     num_required_signatures: 1,
@@ -431,7 +431,7 @@ mod tests {
         // Create a versioned transaction.
         let create_transaction_with_keys =
             |static_keys: Vec<Pubkey>, loaded_addresses: &LoadedAddresses| VersionedTransaction {
-                signatures: vec![Signature::default()],
+                signatures: vec![Signature::default()].into(),
                 message: VersionedMessage::V0(v0::Message {
                     header: MessageHeader {
                         num_required_signatures: 1,
@@ -543,7 +543,7 @@ mod tests {
         };
         let create_transaction_with_static_keys =
             |static_keys: Vec<Pubkey>, loaded_addresses: &LoadedAddresses| VersionedTransaction {
-                signatures: vec![Signature::default()],
+                signatures: vec![Signature::default()].into(),
                 message: VersionedMessage::V0(v0::Message {
                     header: MessageHeader {
                         num_required_signatures: 1,

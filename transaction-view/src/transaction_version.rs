@@ -6,6 +6,7 @@ pub enum TransactionVersion {
     Legacy = u8::MAX,
     V0 = 0,
     V1 = 1,
+    V2 = 2,
 }
 
 impl From<TransactionVersion> for solana_transaction::versioned::TransactionVersion {
@@ -14,6 +15,7 @@ impl From<TransactionVersion> for solana_transaction::versioned::TransactionVers
             TransactionVersion::Legacy => Self::LEGACY,
             TransactionVersion::V0 => Self::Number(0),
             TransactionVersion::V1 => Self::Number(1),
+            TransactionVersion::V2 => Self::Number(2),
         }
     }
 }

@@ -41,10 +41,13 @@ impl MessageFrame {
     /// Parse a serialized message and verify basic structure.
     /// The `bytes` parameter must have no trailing data.
     pub(crate) fn try_new(bytes: &[u8]) -> Result<Self> {
-        // Unlike transactions, legacy/v0 and v1 messages can only be told
+        // Unlike transactions, legacy/v0 and v1/v2 messages can only be told
         // apart by the full version byte, since v0 messages also have the
         // MSB set.
-        let message_frame = if bytes.first() == Some(&solana_message::v1::V1_PREFIX) {
+        let message_frame = if matches!(
+            bytes.first(),
+            Some(&solana_message::v1::V1_PREFIX | &solana_message::v2::V2_PREFIX)
+        ) {
             Self::try_new_as_v1(bytes)?
         } else {
             Self::try_new_as_legacy_or_v0(bytes, 0)?
@@ -76,7 +79,7 @@ impl MessageFrame {
                 total_readonly_lookup_accounts: 0,
             },
             TransactionVersion::V0 => AddressTableLookupFrame::try_new(bytes, &mut offset)?,
-            TransactionVersion::V1 => unreachable!("unexpected variant"),
+            TransactionVersion::V1 | TransactionVersion::V2 => unreachable!("unexpected variant"),
         };
 
         Ok(Self {
@@ -90,8 +93,8 @@ impl MessageFrame {
         })
     }
 
-    /// Parse a v1 message. A v1 message starts at the beginning of `bytes`,
-    /// before the signatures of the transaction.
+    /// Parse a v1 or v2 message, which share a layout. The message starts at
+    /// the beginning of `bytes`, before the signatures of the transaction.
     pub(crate) fn try_new_as_v1(bytes: &[u8]) -> Result<Self> {
         let mut offset: usize = 0;
 
@@ -115,6 +118,7 @@ impl MessageFrame {
         let version = unsafe { unchecked_read_byte(bytes, &mut offset) };
         let version = match version {
             solana_message::v1::V1_PREFIX => TransactionVersion::V1,
+            solana_message::v2::V2_PREFIX => TransactionVersion::V2,
             _ => return Err(TransactionViewError::ParseError),
         };
         // Legacy Header
